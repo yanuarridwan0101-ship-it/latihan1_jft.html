@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Irodori — Pink &amp; Kuning</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
+  }
+  .container {
+    background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 760px; width: 100%; padding: 30px; position: relative;
+  }
+  h1 { font-size: 1.4em; color: #333; margin-bottom: 6px; text-align: center; }
+  .subtitle { text-align: center; color: #888; font-size: 0.85em; margin-bottom: 20px; }
+  .menu { text-align: center; }
+  .menu .btn { margin-top: 12px; }
+  .menu-desc { color: #666; font-size: 0.95em; margin-bottom: 8px; line-height: 1.6; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .badge { background: #f0f2ff; color: #667eea; padding: 6px 14px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+  .mode-explanation {
+    background: #f8f9ff; border-radius: 12px; padding: 14px 16px; margin: 16px 0;
+    text-align: left; font-size: 0.88em; line-height: 1.65; color: #444; border-left: 4px solid #667eea;
+  }
+  .mode-explanation > strong { color: #667eea; display: block; margin-bottom: 8px; font-size: 0.95em; }
+  .mode-explanation .mode-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #dde1ff; }
+  .mode-explanation .mode-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .mode-explanation .mode-item strong { color: #333; }
+  .mode-explanation .mode-item small { display: block; color: #666; margin-top: 3px; }
+  .session-box {
+    background: #f8f9ff; border: 2px dashed #667eea; border-radius: 12px;
+    padding: 15px; margin: 15px 0; text-align: left;
+  }
+  .session-info { display: flex; align-items: center; gap: 8px; font-size: 0.95em; color: #444; flex-wrap: wrap;}
+  .session-info strong { color: #667eea; font-family: monospace; font-size: 1.1em; background: #e8ecff; padding: 2px 8px; border-radius: 6px;}
+  .session-btn { background: #667eea; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.85em; margin-top: 10px; width: 100%; font-weight: bold; transition: 0.2s;}
+  .session-btn:hover { background: #764ba2; }
+  .input-group { text-align: left; margin-bottom: 15px; }
+  .input-group label { display: block; font-size: 0.9em; font-weight: 600; color: #444; margin-bottom: 5px; }
+  .input-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; outline: none; transition: 0.2s; }
+  .input-group input:focus { border-color: #667eea; box-shadow: 0 0 5px rgba(102,126,234,0.3); }
+  .progress-bar { height: 8px; background: #eee; border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); width: 0%; transition: width 0.3s ease; }
+  .info-row { display: flex; justify-content: space-between; font-size: 0.85em; color: #666; margin-bottom: 12px; font-weight: 600; }
+  .timer-box { background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85em; transition: all 0.2s; }
+  .timer-box.warning { background: #f8d7da; color: #721c24; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+  .question { font-size: 1.05em; color: #222; margin-bottom: 20px; line-height: 1.75; min-height: 60px; white-space: pre-line; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .option { padding: 14px 18px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; transition: all 0.2s; font-size: 1em; color: #333; background: #fafafa; text-align: left; display: flex; align-items: center; gap: 10px; }
+  .option:hover:not(.disabled) { border-color: #667eea; background: #f0f2ff; transform: translateX(4px); }
+  .option .label { font-weight: 700; color: #667eea; min-width: 22px; }
+  .option.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+  .option.correct .label { color: #28a745; }
+  .option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+  .option.wrong .label { color: #dc3545; }
+  .option.disabled { cursor: not-allowed; }
+  .option.selected { border-color: #667eea; background: #e8ecff; }
+  .feedback { padding: 12px 14px; border-radius: 10px; font-weight: 600; margin-bottom: 15px; display: none; text-align: left; line-height: 1.6; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d4edda; color: #155724; }
+  .feedback.wrong { background: #f8d7da; color: #721c24; }
+  .feedback small { display: block; margin-top: 6px; font-weight: 400; opacity: 0.85; }
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s; background: linear-gradient(90deg, #667eea, #764ba2); color: #fff; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn.secondary { background: #eee; color: #333; }
+  .btn.secondary:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+  .btn.danger { background: linear-gradient(90deg, #dc3545, #c82333); }
+  .btn.success { background: linear-gradient(90deg, #28a745, #20c997); }
+  .btn-row { display: flex; gap: 10px; }
+  .result-screen { text-align: center; display: none; }
+  .result-screen.show { display: block; }
+  .score-big { font-size: 3.5em; font-weight: 800; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0; }
+  .result-detail { color: #666; margin-bottom: 20px; font-size: 1.05em; line-height: 1.6; }
+  .review-list { text-align: left; margin-top: 20px; max-height: 420px; overflow-y: auto; }
+  .review-item { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.9em; }
+  .review-item.correct { border-left: 4px solid #28a745; }
+  .review-item.wrong { border-left: 4px solid #dc3545; }
+  .review-q { font-weight: 600; margin-bottom: 4px; color: #333; white-space: pre-line; }
+  .review-a { color: #666; font-size: 0.9em; }
+  .review-a .ok { color: #28a745; font-weight: 700; }
+  .review-a .no { color: #dc3545; font-weight: 700; }
+  .review-p { color: #444; margin-top: 6px; font-size: 0.88em; background: #f8f9ff; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #667eea; }
+  .lb-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.92em; }
+  .lb-table th, .lb-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eee; }
+  .lb-table th { background: #f0f2ff; color: #667eea; font-weight: 700; }
+  .lb-empty { color: #999; text-align: center; padding: 30px; font-style: italic; }
+  .hidden { display: none !important; }
+  .countdown-overlay {
+    position: fixed; inset: 0; background: rgba(20, 20, 40, 0.92);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 9999; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+  }
+  .countdown-overlay.show { opacity: 1; pointer-events: auto; }
+  .countdown-number { font-size: 8rem; font-weight: 900; color: #fff; text-shadow: 0 0 40px rgba(102,126,234,0.9), 0 0 80px rgba(118,75,162,0.8); line-height: 1; transform: scale(0.4); opacity: 0; letter-spacing: 4px; text-align: center; }
+  .countdown-number.pop { animation: countdownPop 0.85s cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards; }
+  .countdown-number.go { font-size: 4.5rem; background: linear-gradient(90deg, #ffd86b, #ff8fb1, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 6px; }
+  @keyframes countdownPop { 0%{transform:scale(0.4) rotate(-8deg);opacity:0;} 40%{transform:scale(1.15) rotate(2deg);opacity:1;} 70%{transform:scale(1) rotate(0deg);opacity:1;} 100%{transform:scale(1.3) rotate(0deg);opacity:0;} }
+  .countdown-hint { color: #cfd4ff; font-size: 0.95em; letter-spacing: 1px; margin-top: 20px; opacity: 0; animation: hintFade 1s 0.3s forwards; text-transform: uppercase; }
+  @keyframes hintFade { to { opacity: 0.8; } }
+  .lobby-header { background: linear-gradient(90deg, #667eea, #764ba2); color: #fff; padding: 14px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 1em; font-weight: 700; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+  .lobby-header .count-pill { background: #fff; color: #667eea; padding: 4px 12px; border-radius: 20px; font-size: 0.95em; }
+  .lobby-list-wrap { background: #f8f9ff; border-radius: 12px; padding: 12px; max-height: 400px; overflow-y: auto; margin-bottom: 15px; border: 1px solid #e0e6ff; }
+  .student-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: #fff; border-left: 4px solid #667eea; transition: all 0.2s; flex-wrap: wrap; }
+  .student-row.kicked { background: #f8d7da; border-left-color: #dc3545; opacity: 0.7; }
+  .student-row.finished { background: #d4edda; border-left-color: #28a745; }
+  .student-info { flex: 1; min-width: 180px; }
+  .student-info strong { color: #333; font-size: 0.95em; }
+  .student-meta { font-size: 0.75em; color: #888; margin-top: 2px; }
+  .progress-strip { display: flex; gap: 2px; flex-wrap: wrap; margin: 4px 0; }
+  .pcell { width: 14px; height: 14px; border-radius: 3px; background: #e0e0e0; }
+  .pcell.correct { background: #28a745; }
+  .pcell.wrong { background: #dc3545; }
+  .student-score { font-size: 0.85em; font-weight: 700; color: #667eea; }
+  .kick-btn { background: #dc3545; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.75em; font-weight: 700; transition: 0.2s; }
+  .kick-btn:hover { background: #a71d2a; }
+  .kick-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .notice-box { background: #fff3cd; border-left: 4px solid #ffc107; color: #856404; padding: 14px 16px; border-radius: 10px; font-weight: 600; font-size: 0.92em; line-height: 1.5; margin: 15px 0; text-align: left; }
+  .btn-start-big { background: linear-gradient(90deg, #28a745, #20c997) !important; font-size: 1.1em !important; padding: 16px !important; box-shadow: 0 6px 20px rgba(40,167,69,0.35); animation: startPulse 2s infinite; }
+  @keyframes startPulse { 0%,100%{box-shadow: 0 6px 20px rgba(40,167,69,0.35);} 50%{box-shadow: 0 6px 30px rgba(40,167,69,0.6);} }
+  .live-dot { display: inline-block; width: 8px; height: 8px; background: #28a745; border-radius: 50%; margin-right: 6px; animation: liveBlink 1.2s infinite; }
+  @keyframes liveBlink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .badge-status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.7em; font-weight: 700; margin-left: 6px; }
+  .badge-status.waiting { background: #fff3cd; color: #856404; }
+  .badge-status.playing { background: #cce5ff; color: #004085; }
+  .badge-status.done { background: #d4edda; color: #155724; }
+  .badge-status.out { background: #f8d7da; color: #721c24; }
+  #retry-send-btn { display: none; max-width: 280px; margin: 0 auto 12px auto; background: linear-gradient(90deg, #ffc107, #fd7e14) !important; color: #fff !important; font-size: 0.92em; }
+  #toast-notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 14px 22px; border-radius: 10px; z-index: 10000; font-size: 0.95em; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.4); max-width: 90%; text-align: center; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  @media (max-width: 500px) {
+    .container { padding: 20px; }
+    h1 { font-size: 1.2em; }
+    .question { font-size: 1em; }
+    .countdown-number { font-size: 6rem; }
+    .countdown-number.go { font-size: 2.8rem; }
+    .pcell { width: 12px; height: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="countdown-overlay" class="countdown-overlay">
+    <div id="countdown-number" class="countdown-number"></div>
+    <div class="countdown-hint" id="countdown-hint">Bersiap…</div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu-screen" class="menu">
+    <h1>🇯🇵 Latihan Irodori Pink &amp; Kuning</h1>
+    <p class="subtitle" id="menu-subtitle">0 Soal • Referensi IRODORI</p>
+    <div class="badge-row">
+      <span class="badge" id="timer-badge">⏱️ Min 30s</span>
+      <span class="badge">🔀 Soal Acak</span>
+      <span class="badge">🏆 Leaderboard</span>
+      <span class="badge">🔊 Suara</span>
+    </div>
+    <div class="session-box">
+      <div class="session-info">🗂️ Sesi Aktif: <strong id="session-id-display">Memuat...</strong></div>
+      <p style="font-size: 0.8em; color: #666; margin-top: 8px;">*Klik tombol di bawah untuk menyalin link sesi ini dan bagikan ke siswa.</p>
+      <button class="session-btn" id="copy-session-btn">📋 Salin Link Sesi</button>
+    </div>
+    <div class="input-group">
+      <label>Nama Siswa</label>
+      <input type="text" id="student-name" placeholder="Masukkan nama lengkap..." />
+    </div>
+    <div class="input-group">
+      <label>Kelas</label>
+      <input type="text" id="student-class" placeholder="Contoh: X-A / XII IPA 1" />
+    </div>
+    <p class="menu-desc">Pilih mode di bawah ini:</p>
+    <div class="mode-explanation">
+      <strong>📖 Penjelasan Mode</strong>
+      <div class="mode-item">
+        <strong>🎯 Mode Latihan</strong>
+        <small>Langsung mulai quiz. Feedback benar/salah muncul langsung. Cocok untuk belajar mandiri.</small>
+      </div>
+      <div class="mode-item">
+        <strong>📊 Mode Ujian</strong>
+        <small>Masuk ruang tunggu. Menunggu guru menekan tombol MULAI. Cocok untuk ujian resmi.</small>
+      </div>
+    </div>
+    <button class="btn" id="start-normal-btn">🎯 Mode Latihan (Langsung Mulai)</button>
+    <button class="btn secondary" id="start-exam-btn">📊 Mode Ujian (Tunggu Guru)</button>
+    <button class="btn secondary" id="show-lb-btn">🏆 Lihat Leaderboard</button>
+  </div>
+
+  <!-- WAITING ROOM -->
+  <div id="waiting-screen" class="hidden">
+    <h1>⏳ Ruang Tunggu Ujian</h1>
+    <p class="subtitle">Menunggu instruksi guru untuk memulai…</p>
+    <div class="lobby-header">
+      <span><span class="live-dot"></span>👥 SISWA SUDAH LOGIN</span>
+      <span class="count-pill" id="waiting-count">0</span>
+    </div>
+    <div class="lobby-list-wrap" id="waiting-list">
+      <p class="lb-empty">Belum ada siswa yang login.</p>
+    </div>
+    <div class="notice-box">
+      🔔 <b>Ujian ini akan dimulai oleh guru. Bersiaplah!</b><br>
+      <span style="font-size:0.85em; font-weight:400;">Halaman ini update otomatis. Jangan tutup sampai guru menekan MULAI.</span>
+    </div>
+    <div style="text-align:center; padding:10px; background:#f8f9ff; border-radius:10px; color:#667eea; font-size:0.85em; margin-top:12px;">
+      👋 Login sebagai <strong id="waiting-name">-</strong> (<span id="waiting-class">-</span>)
+    </div>
+    <button class="btn secondary" style="margin-top:15px;" id="waiting-back-btn">↩️ Kembali ke Menu</button>
+  </div>
+
+  <!-- TEACHER PANEL -->
+  <div id="teacher-screen" class="hidden">
+    <h1>👨‍🏫 Panel Kontrol Guru</h1>
+    <p class="subtitle">Sesi: <strong id="teacher-session">-</strong> • Status: <strong id="teacher-status" style="color:#856404;">WAITING</strong></p>
+    <div class="lobby-header">
+      <span><span class="live-dot"></span>👥 SISWA SUDAH LOGIN</span>
+      <span class="count-pill" id="teacher-count">0</span>
+    </div>
+    <div class="lobby-list-wrap" id="teacher-list">
+      <p class="lb-empty">Belum ada siswa yang login.</p>
+    </div>
+    <button class="btn success btn-start-big" id="teacher-start-btn">▶️ MULAI UJIAN SEKARANG</button>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn danger" id="teacher-end-btn">🛑 AKHIRI UJIAN</button>
+      <button class="btn secondary" id="teacher-reset-btn">🔄 Reset Sesi</button>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn secondary" id="teacher-copy-link-btn">📋 Salin Link Siswa</button>
+    </div>
+    <p style="font-size:0.75em; color:#888; margin-top:14px; line-height:1.5; text-align:center;">
+      💡 <b>Tips:</b> Bar berwarna di tiap siswa menunjukkan jawaban per soal.<br>
+      🟩 = Benar • 🟥 = Salah • ⬜ = Belum dijawab
+    </p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="info-row">
+      <span id="progress-text">Soal 1 / 0</span>
+      <span id="timer-display" class="timer-box">⏱️ 30s</span>
+      <span id="score-text">Skor: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="next-btn" disabled>Lanjut →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="result-screen">
+    <h1>🎉 Selesai!</h1>
+    <div class="score-big" id="final-score">0</div>
+    <p class="result-detail" id="final-detail"></p>
+    <p id="send-status" style="color: #667eea; font-weight: 600; font-size: 0.9em; margin-bottom: 10px;"></p>
+    <button class="btn secondary" id="retry-send-btn">📤 Kirim Ulang Laporan</button>
+    <div class="review-list" id="review-list"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn" id="restart-btn">🔄 Ulangi Quiz</button>
+      <button class="btn secondary" id="back-menu-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="lb-screen" class="hidden">
+    <h1>🏆 Leaderboard</h1>
+    <p class="subtitle">Top 10 skor terbaik (tersimpan di browser ini)</p>
+    <div id="lb-content"></div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn secondary" id="clear-lb-btn">🗑️ Hapus Semua</button>
+      <button class="btn" id="lb-back-btn">🏠 Menu</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ============================================================
+// ===== KONFIGURASI =====
+// ============================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMRhzfpI6fJRNe2PDoc1lUMiCiKfQrjKUby0W3tDP92O3zpJtdkOFlWHS4Dtcl4E1L/exec';
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDBXvQ3LExfKj9fiqIjdtGEGXZUOE5glH8",
+  authDomain: "latihan-jft-2babd.firebaseapp.com",
+  databaseURL: "https://latihan-jft-2babd-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "latihan-jft-2babd",
+  storageBucket: "latihan-jft-2babd.firebasestorage.app",
+  messagingSenderId: "764329716559",
+  appId: "1:764329716559:web:b946f62d881ab7ab43b33a"
+};
+
+const CONFIG = {
+  minTimePerQuestion: 30,
+  maxTimePerQuestion: 120,
+  timePerQuestion: 0,
+  shuffleQuestions: true,   // Ubah ke false jika ingin urutan tetap (kotoba→hyougen→dokkai)
+  shuffleOptions: false,    // Opsi TIDAK diacak — distribusi A/B/C/D sudah merata manual
+  soundEnabled: true,
+  leaderboardKey: 'irodori_60_leaderboard_v1',
+  maxLeaderboard: 10
+};
+
+let studentName = "";
+let studentClass = "";
+let isTeacher = false;
+let myStudentId = null;
+let quizEnded = false;
+let resultShown = false;
+let lastReportPayload = null;
+let sendingReport = false;
+let activeListeners = [];
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.database();
+
+// ============================================================
+// ===== SESSION & ROLE =====
+// ============================================================
+function getSessionInfo() {
+  const p = new URLSearchParams(window.location.search);
+  const url = p.get('sesi');
+  if (url) return url.replace(/[^a-zA-Z0-9_\-]/g, '');
+  const now = new Date();
+  const ds = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  return `SESI-${ds}`;
+}
+let CURRENT_SESSION = getSessionInfo();
+
+function detectRole() {
+  const p = new URLSearchParams(window.location.search);
+  return p.get('guru') === '1' || p.get('role') === 'guru';
+}
+
+// ============================================================
+// ===== SOAL =====
+// Format: { q: pertanyaan, o: [4 opsi], a: index benar (0-3), p: penjelasan, t: detik }
+// Untuk dokkai: cerita + pertanyaan digabung di q dengan pemisah \n\n
+// ============================================================
+const QUESTIONS = [
+  // ==================== 30 SOAL KOTOBA / KANJI ====================
+  { q: "わたしは毎朝、パンを______。",
+    o: ["のみます", "たべます", "みます", "ききます"], a: 1,
+    p: "パンを食べます = makan roti.", t: 30 },
+
+  { q: "きのうはとても______でした。",
+    o: ["あつい", "さむい", "たかい", "やすい"], a: 0,
+    p: "きのうはとても暑かったです = kemarin sangat panas.", t: 30 },
+
+  { q: "がっこうまで______で行きます。",
+    o: ["でんしゃ", "くるま", "バス", "じてんしゃ"], a: 2,
+    p: "バスで行きます = pergi dengan bus.", t: 30 },
+
+  { q: "あには______がすきです。",
+    o: ["えいが", "スポーツ", "ほん", "おんがく"], a: 3,
+    p: "音楽が好きです = suka musik.", t: 30 },
+
+  { q: "この______はいくらですか。",
+    o: ["テレビ", "カメラ", "ラジオ", "パソコン"], a: 1,
+    p: "このカメラはいくらですか = kamera ini berapa harganya.", t: 30 },
+
+  { q: "まいあさ、______を飲みます。",
+    o: ["コーヒー", "みず", "おちゃ", "ジュース"], a: 0,
+    p: "コーヒーを飲みます = minum kopi.", t: 30 },
+
+  { q: "わたしの______は大阪にいます。",
+    o: ["はは", "あね", "あに", "ちち"], a: 3,
+    p: "わたしの父は大阪にいます = ayah saya ada di Osaka.", t: 30 },
+
+  { q: "あしたは______です。",
+    o: ["しごと", "がっこう", "やすみ", "かいぎ"], a: 2,
+    p: "あしたは休みです = besok libur.", t: 30 },
+
+  { q: "でんしゃの______で本を読みます。",
+    o: ["うえ", "なか", "した", "まえ"], a: 1,
+    p: "電車の中で本を読みます = membaca buku di dalam kereta.", t: 30 },
+
+  { q: "このりんごは______です。",
+    o: ["あまい", "からい", "すっぱい", "にがい"], a: 0,
+    p: "りんごは甘いです = apel itu manis.", t: 30 },
+
+  { q: "わたしは______で日本へ来ました。",
+    o: ["ふね", "でんしゃ", "ひこうき", "バス"], a: 2,
+    p: "飛行機で日本へ来ました = datang ke Jepang dengan pesawat.", t: 30 },
+
+  { q: "きょうは______がふっています。",
+    o: ["あめ", "ゆき", "くもり", "かぜ"], a: 3,
+    p: "今日は風が吹いています = hari ini angin bertiup.", t: 30 },
+
+  { q: "あの______はわたしの先生です。",
+    o: ["ひと", "こども", "おんな", "おとこ"], a: 0,
+    p: "あの人は先生です = orang itu adalah guru (saya).", t: 30 },
+
+  { q: "毎日、日本語を______。",
+    o: ["れんしゅうします", "べんきょうします", "しごとします", "あそびます"], a: 1,
+    p: "日本語を勉強します = belajar bahasa Jepang.", t: 30 },
+
+  { q: "つくえの上に______があります。",
+    o: ["えんぴつ", "かばん", "ほん", "とけい"], a: 2,
+    p: "机の上に本があります = ada buku di atas meja.", t: 30 },
+
+  { q: "わたしは______がすきです。",
+    o: ["いぬ", "とり", "さかな", "ねこ"], a: 3,
+    p: "猫が好きです = suka kucing.", t: 30 },
+
+  { q: "このみせは______がいいです。",
+    o: ["ねだん", "あじ", "いろ", "かたち"], a: 0,
+    p: "この店は値段がいいです = toko ini harganya bagus/murah.", t: 30 },
+
+  { q: "あさっては______です。",
+    o: ["しゅくだい", "しけん", "じゅぎょう", "かいぎ"], a: 1,
+    p: "あさっては試験です = lusa ada ujian.", t: 30 },
+
+  { q: "わたしは______でかいものを買います。",
+    o: ["カード", "げんき", "おかね", "じかん"], a: 2,
+    p: "お金で買い物をします = berbelanja dengan uang.", t: 30 },
+
+  { q: "きのう、ともだちと______を見ました。",
+    o: ["テレビ", "しゃしん", "ほん", "えいが"], a: 3,
+    p: "映画を見ました = menonton film.", t: 30 },
+
+  { q: "この電車は______に行きますか。",
+    o: ["えき", "みせ", "がっこう", "びょういん"], a: 0,
+    p: "この電車は駅に行きますか = apakah kereta ini menuju stasiun?", t: 30 },
+
+  { q: "あの人は______が高いです。",
+    o: ["あたま", "せ", "め", "て"], a: 1,
+    p: "あの人は背が高いです = orang itu tinggi badannya.", t: 30 },
+
+  { q: "わたしは毎日、______を書きます。",
+    o: ["てがみ", "レポート", "にっき", "メモ"], a: 2,
+    p: "毎日、日記を書きます = menulis buku harian setiap hari.", t: 30 },
+
+  { q: "つめたい______が飲みたいです。",
+    o: ["おちゃ", "コーヒー", "ぎゅうにゅう", "みず"], a: 3,
+    p: "冷たい水が飲みたいです = ingin minum air dingin.", t: 30 },
+
+  { q: "このへやは______です。",
+    o: ["しずか", "にぎやか", "ひろい", "せまい"], a: 0,
+    p: "この部屋は静かです = kamar ini tenang.", t: 30 },
+
+  { q: "わたしは______で会社へ行きます。",
+    o: ["バス", "でんしゃ", "くるま", "タクシー"], a: 1,
+    p: "電車で会社へ行きます = pergi ke kantor dengan kereta.", t: 30 },
+
+  { q: "あには______ができます。",
+    o: ["スポーツ", "おんがく", "りょうり", "え"], a: 2,
+    p: "兄は料理ができます = kakak laki-laki bisa memasak.", t: 30 },
+
+  { q: "きょうは______がいいです。",
+    o: ["きおん", "あめ", "かぜ", "てんき"], a: 3,
+    p: "今日は天気がいいです = hari ini cuacanya bagus.", t: 30 },
+
+  { q: "わたしの______はかわいいです。",
+    o: ["いもうと", "あね", "おとうと", "あに"], a: 0,
+    p: "妹はかわいいです = adik perempuan saya lucu.", t: 30 },
+
+  { q: "このパンは______です。",
+    o: ["たかい", "おいしい", "やすい", "まずい"], a: 1,
+    p: "このパンはおいしいです = roti ini enak.", t: 30 },
+
+  // ==================== 20 SOAL HYOUGEN ====================
+  { q: "A: すみません、トイレはどこですか。\nB: ______。",
+    o: ["あそこです", "ありがとう", "どういたしまして", "はじめまして"], a: 0,
+    p: "あそこです = di sana. (Menjawab lokasi toilet.)", t: 35 },
+
+  { q: "A: お名前は？\nB: ______。",
+    o: ["元気です", "はい、そうです", "田中です", "いいえ"], a: 2,
+    p: "田中です = saya Tanaka. (Menjawab nama.)", t: 35 },
+
+  { q: "A: これをください。\nB: ______。",
+    o: ["ありがとうございます", "はい、かしこまりました", "すみません", "どうぞ"], a: 1,
+    p: "はい、かしこまりました = baik, dimengerti. (Respon pelayan saat dipesan.)", t: 35 },
+
+  { q: "A: いっしょに昼ごはんを食べませんか。\nB: ______。",
+    o: ["すみません", "さようなら", "おやすみなさい", "いいですね"], a: 3,
+    p: "いいですね = kedengarannya bagus. (Menyetujui ajakan.)", t: 35 },
+
+  { q: "A: あのう、駅までどう行きますか。\nB: ______。",
+    o: ["はい、そうです", "ありがとうございます", "この道をまっすぐ行ってください", "いいえ、けっこうです"], a: 2,
+    p: "この道をまっすぐ行ってください = jalan lurus di jalan ini. (Memberi petunjuk arah.)", t: 35 },
+
+  { q: "A: おはようございます。\nB: ______。",
+    o: ["おはようございます", "こんにちは", "こんばんは", "さようなら"], a: 0,
+    p: "おはようございます = selamat pagi. (Balasan salam pagi.)", t: 35 },
+
+  { q: "A: すみません、メニューをください。\nB: ______。",
+    o: ["ありがとう", "はい、どうぞ", "すみません", "ごめんなさい"], a: 1,
+    p: "はい、どうぞ = ya, silakan. (Mempersilakan.)", t: 35 },
+
+  { q: "A: この漢字はどう読みますか。\nB: ______。",
+    o: ["はい、そうです", "いいえ", "「にほん」と読みます", "わかりました"], a: 2,
+    p: "「にほん」と読みます = dibaca 'nihon'. (Menjawab cara baca kanji.)", t: 35 },
+
+  { q: "A: あしたはひまですか。\nB: ______。",
+    o: ["はい、ひまです", "そうですね", "わかりません", "いいえ、いそがしいです"], a: 3,
+    p: "いいえ、いそがしいです = tidak, saya sibuk. (Menjawab tidak luang.)", t: 35 },
+
+  { q: "A: それはいくらですか。\nB: ______。",
+    o: ["500円です", "はい、そうです", "いいえ", "どうぞ"], a: 0,
+    p: "500円です = 500 yen. (Menyebutkan harga.)", t: 35 },
+
+  { q: "A: お先に失礼します。\nB: ______。",
+    o: ["おはよう", "お疲れさまでした", "こんにちは", "ありがとう"], a: 1,
+    p: "お疲れさまでした = terima kasih atas kerja kerasnya. (Saat rekan pulang lebih dulu.)", t: 35 },
+
+  { q: "A: すみません、写真を撮ってもいいですか。\nB: ______。",
+    o: ["いいえ、だめです", "すみません", "はい、どうぞ", "ありがとう"], a: 2,
+    p: "はい、どうぞ = ya, silakan. (Mengizinkan.)", t: 35 },
+
+  { q: "A: コーヒーと紅茶、どちらがいいですか。\nB: ______。",
+    o: ["はい", "いいえ", "そうです", "コーヒーがいいです"], a: 3,
+    p: "コーヒーがいいです = saya pilih kopi. (Memilih.)", t: 35 },
+
+  { q: "A: 週末は何をしましたか。\nB: ______。",
+    o: ["映画を見ました", "はい、そうです", "いいえ", "わかりません"], a: 0,
+    p: "映画を見ました = menonton film. (Menceritakan aktivitas akhir pekan.)", t: 35 },
+
+  { q: "A: この近くに銀行はありますか。\nB: ______。",
+    o: ["いいえ、ありません", "はい、あそこにあります", "すみません", "どうぞ"], a: 1,
+    p: "はい、あそこにあります = ya, di sana. (Menjawab lokasi bank.)", t: 35 },
+
+  { q: "A: お誕生日おめでとうございます。\nB: ______。",
+    o: ["おめでとう", "すみません", "ありがとうございます", "はい"], a: 2,
+    p: "ありがとうございます = terima kasih. (Balasan ucapan ulang tahun.)", t: 35 },
+
+  { q: "A: いただきます。\nB: ______。",
+    o: ["ごちそうさまでした", "ありがとう", "すみません", "どうぞ"], a: 3,
+    p: "どうぞ = silakan. (Respon sebelum makan.)", t: 35 },
+
+  { q: "A: すみません、ちょっと待ってください。\nB: ______。",
+    o: ["はい、わかりました", "いいえ", "どうぞ", "ありがとう"], a: 0,
+    p: "はい、わかりました = ya, mengerti. (Menyetujui permintaan.)", t: 35 },
+
+  { q: "A: 日本語が上手ですね。\nB: ______。",
+    o: ["はい、そうです", "いいえ、まだまだです", "ありがとう", "すみません"], a: 1,
+    p: "いいえ、まだまだです = tidak, masih jauh. (Merendah saat dipuji.)", t: 35 },
+
+  { q: "A: また明日。\nB: ______。",
+    o: ["さようなら", "おやすみ", "また明日", "こんにちは"], a: 2,
+    p: "また明日 = sampai besok. (Balasan sampai jumpa besok.)", t: 35 },
+
+  // ==================== 10 SOAL DOKKAI ====================
+  // Cerita + pertanyaan digabung di 'q' (dipisah \n\n). Cerita muncul utuh di setiap soal.
+  { q: "わたしは毎日、朝7時に起きます。それから、顔を洗って、朝ごはんを食べます。朝ごはんはパンと牛乳です。8時に家を出て、電車で会社へ行きます。会社は9時に始まります。仕事は5時に終わります。それから、スーパーで食べ物を買って、家へ帰ります。夜はテレビを見たり、本を読んだりします。11時に寝ます。\n\nこの人は何時に会社へ行きますか。",
+    o: ["7時", "9時", "5時", "8時"], a: 3,
+    p: "Teks menyebut 8時に家を出て、電車で会社へ行きます = keluar rumah jam 8 lalu naik kereta ke kantor.", t: 75 },
+
+  { q: "きのうは日曜日でした。わたしは友だちと公園へ行きました。公園はとても広くて、きれいでした。わたしたちはお弁当を食べて、サッカーをしました。それから、アイスクリームを食べました。とても楽しかったです。でも、帰りに雨が降りました。わたしは傘を持っていませんでした。友だちが傘を貸してくれました。\n\nきのうの天気はどうでしたか。",
+    o: ["雨でした", "晴れでした", "雪でした", "曇りでした"], a: 0,
+    p: "Di akhir cerita disebutkan 帰りに雨が降りました = saat pulang hujan turun.", t: 75 },
+
+  { q: "わたしの家族は4人です。父と母と妹とわたしです。父は会社員で、母は先生です。妹は高校生です。わたしは大学生です。父は料理が上手です。母はピアノが上手です。妹は歌が好きです。わたしはスポーツが好きです。週末は家族でよく映画を見ます。\n\nお父さんの仕事は何ですか。",
+    o: ["先生", "学生", "会社員", "歌手"], a: 2,
+    p: "Teks menyebut 父は会社員で = ayah adalah pegawai kantor.", t: 75 },
+
+  { q: "わたしは田中さんと申します。東京に住んでいます。趣味は写真を撮ることです。休みの日はよくカメラを持って、いろいろな場所へ行きます。先週は京都へ行きました。京都は静かで、きれいなところでした。お寺や神社がたくさんありました。写真をたくさん撮りました。また行きたいです。\n\n田中さんの趣味は何ですか。",
+    o: ["旅行", "読書", "料理", "写真"], a: 3,
+    p: "Teks menyebut 趣味は写真を撮ることです = hobinya memotret.", t: 75 },
+
+  { q: "わたしの会社は9時から5時までです。昼休みは12時から1時までです。わたしはいつも会社の食堂で昼ごはんを食べます。食堂の料理は安くておいしいです。午後は会議がよくあります。会議は長い時もあります。仕事が終わってから、時々同僚と飲みに行きます。\n\n昼休みは何時から何時までですか。",
+    o: ["12時から1時まで", "9時から5時まで", "1時から5時まで", "9時から12時まで"], a: 0,
+    p: "Teks menyebut 昼休みは12時から1時までです = istirahat siang dari jam 12 sampai jam 1.", t: 75 },
+
+  { q: "わたしは毎週日曜日に日本語を勉強します。日本語のクラスは9時から11時までです。クラスで先生が日本語で話します。わたしはまだあまりわかりませんが、毎日少しずつ勉強しています。クラスの後で、友だちと一緒に昼ごはんを食べます。日本語を話す練習をします。\n\nいつ日本語を勉強しますか。",
+    o: ["毎日", "毎週土曜日", "毎週日曜日", "月曜日"], a: 2,
+    p: "Teks menyebut 毎週日曜日に日本語を勉強します = belajar bahasa Jepang setiap hari Minggu.", t: 75 },
+
+  { q: "わたしの町には大きな川があります。川の近くに公園があります。公園にはたくさんの木や花があります。春は桜がきれいです。夏は川で泳ぐことができます。秋は紅葉がきれいです。冬は雪が降ります。わたしはこの公園が大好きです。毎日散歩に行きます。\n\nこの公園で春に見ることができるものは何ですか。",
+    o: ["紅葉", "雪", "川", "桜"], a: 3,
+    p: "Teks menyebut 春は桜がきれいです = pada musim semi sakura indah.", t: 75 },
+
+  { q: "わたしはスーパーで働いています。仕事は朝8時から午後5時までです。わたしの仕事は野菜や果物を並べることです。お客さんに「すみません、牛乳はどこですか」とよく聞かれます。わたしは「あそこです」と教えます。仕事は大変ですが、楽しいです。\n\nこの人の仕事は何ですか。",
+    o: ["牛乳を飲むこと", "野菜を並べること", "お客さんに質問すること", "レジでお金を払うこと"], a: 1,
+    p: "Teks menyebut 仕事は野菜や果物を並べることです = pekerjaannya menata sayur dan buah.", t: 75 },
+
+  { q: "わたしは毎朝、犬と一緒に散歩します。犬の名前はポチです。ポチはとても元気です。散歩の後で、犬にごはんをあげます。それから、わたしはシャワーを浴びて、会社へ行きます。ポチは家で寝ています。夜、わたしが帰ると、ポチはしっぽを振って迎えてくれます。\n\nポチはどんな犬ですか。",
+    o: ["静かな犬", "大きな犬", "元気な犬", "小さな犬"], a: 2,
+    p: "Teks menyebut ポチはとても元気です = Pochi sangat aktif/energik.", t: 75 },
+
+  { q: "きのう、わたしは友だちとレストランへ行きました。わたしはカレーライスを食べました。友だちは寿司を食べました。カレーは辛かったですが、おいしかったです。友だちの寿司もおいしそうでした。わたしたちはコーヒーを飲んで、話しました。とても楽しい夜でした。\n\nこの人は何を食べましたか。",
+    o: ["寿司", "コーヒー", "何も食べなかった", "カレーライス"], a: 3,
+    p: "Teks menyebut わたしはカレーライスを食べました = saya makan kari rice.", t: 75 }
+];
+
+// ============================================================
+// ===== EXAM ID =====
+// ============================================================
+function generateExamFingerprint() {
+  const s = JSON.stringify(QUESTIONS.map(q => ({ q: q.q, o: q.o, a: q.a })));
+  let h = 0;
+  for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h &= h; }
+  return 'UJIAN-' + Math.abs(h).toString(36).toUpperCase();
+}
+function getExamInfo() {
+  const p = new URLSearchParams(window.location.search);
+  const u = p.get('ujian'), n = p.get('nama');
+  if (u) return { id: u.replace(/[^a-zA-Z0-9_\-]/g, ''), nama: n || u, auto: false };
+  const fp = generateExamFingerprint();
+  return { id: fp, nama: `Ujian ${fp.replace('UJIAN-','')}`, auto: true };
+}
+let CURRENT_EXAM = getExamInfo();
+
+// ============================================================
+// ===== FIREBASE HELPERS =====
+// ============================================================
+function makeStudentId(name, cls) {
+  return (name + '__' + cls).toLowerCase().replace(/[.$#\[\]\/\s]+/g, '_').replace(/[^a-z0-9_]/g, '');
+}
+function sessionRef(path) { return db.ref(`sessions/${CURRENT_SESSION}/${path}`); }
+
+async function fbRegister(name, cls) {
+  myStudentId = makeStudentId(name, cls);
+  const now = Date.now();
+  await sessionRef(`students/${myStudentId}`).update({
+    nama: name, kelas: cls, loginAt: now,
+    finished: false, kicked: false, score: 0,
+    total: QUESTIONS.length, answers: {}
+  });
+  return myStudentId;
+}
+async function fbRemoveStudent(id) { await sessionRef(`students/${id}`).remove(); }
+async function fbUpdateAnswer(qIdx, isCorrect) {
+  if (!myStudentId) return;
+  try { await sessionRef(`students/${myStudentId}/answers/${qIdx}`).set(isCorrect ? 1 : 0); } catch(e) {}
+}
+async function fbMarkFinished(score, total) {
+  if (!myStudentId) return;
+  try { await sessionRef(`students/${myStudentId}`).update({ finished: true, score, total, finishedAt: Date.now() }); } catch(e) {}
+}
+
+// ============================================================
+// ===== UI HELPERS =====
+// ============================================================
+const LABELS = ['A','B','C','D'];
+let current = 0, score = 0, answered = false;
+let order = [], userAnswers = [], examMode = false;
+let timerInterval = null, timeLeft = 0;
+let currentQ = null;
+
+function showScreen(id) {
+  ['menu-screen','quiz-screen','result-screen','lb-screen','waiting-screen','teacher-screen'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) { el.classList.add('hidden'); el.classList.remove('show'); }
+  });
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.remove('hidden');
+    if (id === 'result-screen') target.classList.add('show');
+  }
+}
+function fmtTime(ts) {
+  if (!ts) return '-';
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showToast(msg, duration = 4000) {
+  let toast = document.getElementById('toast-notification');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast-notification';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, duration);
+}
+
+function renderStudentRows(studentsObj, targetEl, withKickBtn) {
+  const entries = Object.entries(studentsObj || {});
+  if (entries.length === 0) {
+    targetEl.innerHTML = '<p class="lb-empty">Belum ada siswa yang login.</p>';
+    return;
+  }
+  entries.sort((a, b) => (a[1].loginAt || 0) - (b[1].loginAt || 0));
+  let html = '';
+  entries.forEach(([id, s]) => {
+    const answers = s.answers || {};
+    let correctCount = 0, wrongCount = 0;
+    const cells = [];
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      if (answers[i] === 1) { cells.push('<span class="pcell correct"></span>'); correctCount++; }
+      else if (answers[i] === 0) { cells.push('<span class="pcell wrong"></span>'); wrongCount++; }
+      else { cells.push('<span class="pcell"></span>'); }
+    }
+    let rowClass = 'student-row';
+    let statusBadge = '<span class="badge-status waiting">Menunggu</span>';
+    if (s.kicked) {
+      rowClass += ' kicked';
+      statusBadge = '<span class="badge-status out">Dikeluarkan</span>';
+    } else if (s.finished) {
+      rowClass += ' finished';
+      statusBadge = `<span class="badge-status done">Selesai ${s.score}/${s.total}</span>`;
+    } else if (correctCount + wrongCount > 0) {
+      statusBadge = `<span class="badge-status playing">Mengerjakan ${correctCount + wrongCount}/${QUESTIONS.length}</span>`;
+    }
+    html += `<div class="${rowClass}" data-id="${id}">
+      <div class="student-info">
+        <div><strong>${escapeHtml(s.nama)}</strong> <small style="color:#888;">(${escapeHtml(s.kelas)})</small> ${statusBadge}</div>
+        <div class="student-meta">🕐 Login: ${fmtTime(s.loginAt)} &nbsp;|&nbsp; <span class="student-score">✅ ${correctCount} • ❌ ${wrongCount}</span></div>
+        <div class="progress-strip">${cells.join('')}</div>
+      </div>
+      ${withKickBtn && !s.kicked ? `<button class="kick-btn" data-id="${id}" ${s.finished ? 'disabled' : ''}>🚪 KELUARKAN</button>` : ''}
+    </div>`;
+  });
+  targetEl.innerHTML = html;
+  if (withKickBtn) {
+    targetEl.querySelectorAll('.kick-btn').forEach(btn => {
+      btn.onclick = () => handleKick(btn.dataset.id, btn);
+    });
+  }
+}
+
+async function handleKick(id, btn) {
+  const row = btn.closest('.student-row');
+  const name = row ? row.querySelector('strong').textContent : 'siswa';
+  if (!confirm(`Keluarkan "${name}" dari sesi ujian?\n\nSiswa akan otomatis dikembalikan ke menu utama.`)) return;
+  btn.disabled = true; btn.textContent = '⏳...';
+  try {
+    await sessionRef(`students/${id}/kicked`).set(true);
+    await sessionRef(`kicked/${id}`).set(true);
+  } catch(e) {
+    alert('Gagal: ' + e.message);
+    btn.disabled = false; btn.textContent = '🚪 KELUARKAN';
+  }
+}
+
+function cleanupListeners() {
+  activeListeners.forEach(fn => { try { fn(); } catch(e){} });
+  activeListeners = [];
+}
+
+// ============================================================
+// ===== AUDIO =====
+// ============================================================
+let audioCtx = null;
+function initAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } }
+function playTone(f, d, t='sine', v=0.15) {
+  if (!CONFIG.soundEnabled || !audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+}
+function soundCorrect(){ initAudio(); playTone(660,0.12); setTimeout(()=>playTone(880,0.18),110); }
+function soundWrong(){ initAudio(); playTone(220,0.25,'sawtooth',0.12); }
+function soundTick(){ if (audioCtx) playTone(1000,0.05,'square',0.05); }
+function soundBeep(){ initAudio(); playTone(520,0.15,'sine',0.18); }
+function soundGo(){ initAudio(); playTone(660,0.10); setTimeout(()=>playTone(880,0.12),90); setTimeout(()=>playTone(1100,0.20),180); }
+
+// ============================================================
+// ===== COUNTDOWN =====
+// ============================================================
+function runCountdown(callback) {
+  const overlay = document.getElementById('countdown-overlay');
+  const numEl   = document.getElementById('countdown-number');
+  const hintEl  = document.getElementById('countdown-hint');
+  overlay.classList.add('show');
+  const seq = ['3','2','1','MULAI!'];
+  let i = 0;
+  const tick = () => {
+    if (i >= seq.length) { overlay.classList.remove('show'); setTimeout(callback, 350); return; }
+    numEl.textContent = seq[i];
+    numEl.classList.remove('pop','go');
+    void numEl.offsetWidth;
+    if (seq[i] === 'MULAI!') { numEl.classList.add('go','pop'); soundGo(); hintEl.textContent = 'Semoga berhasil! 🎌'; }
+    else { numEl.classList.add('pop'); soundBeep(); hintEl.textContent = 'Bersiap…'; }
+    i++; setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+// ============================================================
+// ===== STUDENT FLOW =====
+// ============================================================
+function startLatihan() {
+  studentName = document.getElementById('student-name').value.trim();
+  studentClass = document.getElementById('student-class').value.trim();
+  if (!studentName || !studentClass) { alert('Mohon isi Nama dan Kelas!'); return; }
+  if (QUESTIONS.length === 0) { alert('Belum ada soal.'); return; }
+  initAudio();
+  examMode = false;
+  launchQuiz();
+}
+
+async function startUjian() {
+  studentName = document.getElementById('student-name').value.trim();
+  studentClass = document.getElementById('student-class').value.trim();
+  if (!studentName || !studentClass) { alert('Mohon isi Nama dan Kelas!'); return; }
+  if (QUESTIONS.length === 0) { alert('Belum ada soal.'); return; }
+  initAudio();
+  try { await fbRegister(studentName, studentClass); }
+  catch(err) { alert('Gagal terhubung ke Firebase: ' + err.message); return; }
+  examMode = true;
+  document.getElementById('waiting-name').textContent = studentName;
+  document.getElementById('waiting-class').textContent = studentClass;
+  document.getElementById('waiting-count').textContent = '0';
+  document.getElementById('waiting-list').innerHTML = '<p class="lb-empty">Memuat daftar siswa…</p>';
+  showScreen('waiting-screen');
+  bindStudentListeners();
+}
+
+function bindStudentListeners() {
+  const listRef = sessionRef('students');
+  const cbList = listRef.on('value', snap => {
+    const data = snap.val() || {};
+    document.getElementById('waiting-count').textContent = Object.keys(data).length;
+    renderStudentRows(data, document.getElementById('waiting-list'), false);
+  });
+  activeListeners.push(() => listRef.off('value', cbList));
+
+  const statusRef = sessionRef('status');
+  const cbStatus = statusRef.on('value', snap => {
+    const st = snap.val();
+    if (st === 'started' && !document.getElementById('waiting-screen').classList.contains('hidden')) {
+      cleanupListeners();
+      launchQuiz();
+    } else if (st === 'ended') {
+      if (!document.getElementById('quiz-screen').classList.contains('hidden')) {
+        forceEndQuiz();
+      } else if (!document.getElementById('waiting-screen').classList.contains('hidden')) {
+        showToast('🛑 Ujian diakhiri oleh guru sebelum Anda mulai.', 3000);
+        cleanupListeners();
+        setTimeout(() => showScreen('menu-screen'), 2000);
+      }
+    }
+  });
+  activeListeners.push(() => statusRef.off('value', cbStatus));
+
+  const kickRef = sessionRef(`kicked/${myStudentId}`);
+  const cbKick = kickRef.on('value', snap => {
+    if (snap.val() === true) {
+      cleanupListeners();
+      showToast('⚠️ Guru mengeluarkan Anda dari sesi ujian.', 3000);
+      setTimeout(() => location.reload(), 2000);
+    }
+  });
+  activeListeners.push(() => kickRef.off('value', cbKick));
+}
+
+// ============================================================
+// ===== TEACHER PANEL =====
+// ============================================================
+function initTeacherPanel() {
+  document.getElementById('teacher-session').textContent = CURRENT_SESSION;
+  showScreen('teacher-screen');
+  const listRef = sessionRef('students');
+  const cbList = listRef.on('value', snap => {
+    const data = snap.val() || {};
+    document.getElementById('teacher-count').textContent = Object.keys(data).length;
+    renderStudentRows(data, document.getElementById('teacher-list'), true);
+  });
+  activeListeners.push(() => listRef.off('value', cbList));
+
+  const statusRef = sessionRef('status');
+  const cbStatus = statusRef.on('value', snap => {
+    updateTeacherStatusUI(snap.val() || 'waiting');
+  });
+  activeListeners.push(() => statusRef.off('value', cbStatus));
+}
+
+function updateTeacherStatusUI(st) {
+  const lbl = document.getElementById('teacher-status');
+  const startBtn = document.getElementById('teacher-start-btn');
+  const endBtn = document.getElementById('teacher-end-btn');
+  if (st === 'started') {
+    lbl.textContent = 'STARTED ✅'; lbl.style.color = '#28a745';
+    startBtn.disabled = true; startBtn.textContent = '✅ UJIAN SEDANG BERJALAN';
+    endBtn.disabled = false;
+  } else if (st === 'ended') {
+    lbl.textContent = 'ENDED 🛑'; lbl.style.color = '#dc3545';
+    startBtn.disabled = true; startBtn.textContent = '✅ UJIAN SUDAH BERAKHIR';
+    endBtn.disabled = true;
+  } else {
+    lbl.textContent = 'WAITING ⏳'; lbl.style.color = '#856404';
+    startBtn.disabled = false; startBtn.textContent = '▶️ MULAI UJIAN SEKARANG';
+    endBtn.disabled = true;
+  }
+}
+
+document.getElementById('teacher-start-btn').onclick = async () => {
+  if (!confirm('Yakin MEMULAI ujian untuk semua siswa sekarang?')) return;
+  const btn = document.getElementById('teacher-start-btn');
+  btn.disabled = true; btn.textContent = '⏳ Memulai…';
+  try {
+    await sessionRef('status').set('started');
+    await sessionRef('startedAt').set(Date.now());
+    await sessionRef('mode').set('Ujian');
+  } catch(e) {
+    alert('Gagal memulai: ' + e.message);
+    btn.disabled = false; btn.textContent = '▶️ MULAI UJIAN SEKARANG';
+  }
+};
+document.getElementById('teacher-end-btn').onclick = async () => {
+  if (!confirm('AKHIRI ujian?\n\nSemua siswa yang sedang mengerjakan akan otomatis menyelesaikan dengan skor saat ini.')) return;
+  try { await sessionRef('status').set('ended'); await sessionRef('endedAt').set(Date.now()); }
+  catch(e) { alert('Gagal: ' + e.message); }
+};
+document.getElementById('teacher-reset-btn').onclick = async () => {
+  if (!confirm('Reset sesi?\n\nSemua siswa dihapus dari daftar & status kembali WAITING.')) return;
+  try {
+    await sessionRef('students').remove();
+    await sessionRef('kicked').remove();
+    await sessionRef('status').set('waiting');
+  } catch(e) { alert('Gagal reset: ' + e.message); }
+};
+document.getElementById('teacher-copy-link-btn').onclick = () => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('guru'); url.searchParams.delete('role');
+  url.searchParams.set('sesi', CURRENT_SESSION);
+  url.searchParams.set('ujian', CURRENT_EXAM.id);
+  url.searchParams.set('nama', CURRENT_EXAM.nama);
+  navigator.clipboard.writeText(url.toString())
+    .then(() => alert('✅ Link siswa disalin:\n\n' + url.toString()))
+    .catch(() => prompt('Salin link:', url.toString()));
+};
+
+// ============================================================
+// ===== QUIZ LOGIC =====
+// ============================================================
+function launchQuiz() {
+  runCountdown(() => {
+    current = 0; score = 0; answered = false; userAnswers = [];
+    quizEnded = false; resultShown = false;
+    order = CONFIG.shuffleQuestions ? QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5) : QUESTIONS.map((_, i) => i);
+    showScreen('quiz-screen');
+    renderQuestion();
+  });
+}
+
+function forceEndQuiz() {
+  if (quizEnded) return;
+  quizEnded = true;
+  clearInterval(timerInterval);
+  answered = true;
+  document.querySelectorAll('.option').forEach(el => el.classList.add('disabled'));
+  showToast('🛑 Guru mengakhiri ujian. Menyelesaikan otomatis…', 3000);
+  while (userAnswers.length < order.length) {
+    const qIdx = order[userAnswers.length];
+    userAnswers.push({ qIdx, selected: -1, correct: QUESTIONS[qIdx].a, isCorrect: false, timedOut: true });
+  }
+  setTimeout(() => showResult(), 1500);
+}
+
+function getQuestionTime(q) {
+  if (q.t && q.t > 0) return Math.max(CONFIG.minTimePerQuestion, q.t);
+  const len = (q.q || '').length + (q.o||[]).reduce((s,o)=>s+(o||'').length,0);
+  const extra = Math.max(0, Math.ceil((len - 80) / 20));
+  return Math.min(CONFIG.minTimePerQuestion + extra, CONFIG.maxTimePerQuestion);
+}
+
+function renderQuestion() {
+  answered = false;
+  const qIdx = order[current];
+  let q = QUESTIONS[qIdx];
+  let options = q.o.slice();
+  let correct = q.a;
+  if (CONFIG.shuffleOptions) {
+    const pairs = options.map((opt, i) => ({ opt, ok: i === correct })).sort(() => Math.random() - 0.5);
+    options = pairs.map(p => p.opt);
+    correct = pairs.findIndex(p => p.ok);
+  }
+  q = { ...q, o: options, a: correct };
+  currentQ = q;
+
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-text').textContent = `Soal ${current+1} / ${order.length}`;
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current/order.length)*100}%`;
+
+  const c = document.getElementById('options-container');
+  c.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="label">${LABELS[i]}.</span> <span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q);
+    c.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.textContent = current === order.length - 1 ? 'Lihat Hasil →' : 'Lanjut →';
+  startTimer(q);
+}
+
+function startTimer(q) {
+  clearInterval(timerInterval);
+  const el = document.getElementById('timer-display');
+  const total = getQuestionTime(q);
+  el.style.display = 'inline-block';
+  timeLeft = total;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 5 && timeLeft > 0) soundTick();
+    if (timeLeft <= 0) { clearInterval(timerInterval); timeOut(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  el.textContent = `⏱️ ${timeLeft}s`;
+  el.classList.toggle('warning', timeLeft <= 5);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  const q = currentQ;
+  userAnswers.push({ qIdx: order[current], selected: -1, correct: q.a, isCorrect: false, timedOut: true });
+  if (examMode) fbUpdateAnswer(current, false);
+  document.querySelectorAll('.option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === q.a) el.classList.add('correct');
+  });
+  if (!examMode) {
+    soundWrong();
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `⏰ Waktu habis! Jawaban: <b>${LABELS[q.a]}. ${q.o[q.a]}</b>${q.p ? `<small>💡 ${q.p}</small>` : ''}`;
+  }
+  document.getElementById('next-btn').disabled = false;
+}
+
+function selectAnswer(selected, q) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const correct = q.a;
+  const opts = document.querySelectorAll('.option');
+  const isCorrect = selected === correct;
+
+  if (examMode) {
+    opts.forEach((el, i) => { el.classList.add('disabled'); if (i === selected) el.classList.add('selected'); });
+    if (isCorrect) score++;
+    userAnswers.push({ qIdx: order[current], selected, correct, isCorrect });
+    fbUpdateAnswer(current, isCorrect);
+  } else {
+    opts.forEach((el, i) => {
+      el.classList.add('disabled');
+      if (i === correct) el.classList.add('correct');
+      if (i === selected && i !== correct) el.classList.add('wrong');
+    });
+    if (isCorrect) { score++; soundCorrect(); } else soundWrong();
+    userAnswers.push({ qIdx: order[current], selected, correct, isCorrect });
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    fb.innerHTML = isCorrect ? `✅ Benar!${q.p?`<small>💡 ${q.p}</small>`:''}`
+      : `❌ Salah. Benar: <b>${LABELS[correct]}. ${q.o[correct]}</b>${q.p?`<small>💡 ${q.p}</small>`:''}`;
+  }
+  document.getElementById('score-text').textContent = `Skor: ${score}`;
+  document.getElementById('next-btn').disabled = false;
+}
+
+document.getElementById('next-btn').onclick = () => {
+  current++;
+  if (current >= order.length) showResult();
+  else renderQuestion();
+};
+
+function showResult() {
+  if (resultShown) return;
+  resultShown = true;
+  clearInterval(timerInterval);
+  cleanupListeners();
+  showScreen('result-screen');
+
+  const pct = Math.round((score/order.length)*100);
+  document.getElementById('final-score').textContent = `${score} / ${order.length}`;
+  let msg = pct >= 90 ? '🌟 Luar biasa!' : pct >= 70 ? '👍 Bagus!' : pct >= 50 ? '💪 Cukup baik.' : '📚 Jangan menyerah!';
+  document.getElementById('final-detail').innerHTML = `${pct}% benar<br>${msg}<br><small>Sesi: ${CURRENT_SESSION} | Siswa: ${studentName} (${studentClass})</small>`;
+
+  const list = document.getElementById('review-list');
+  list.innerHTML = '<h3 style="margin-bottom:10px;color:#333;">Review Jawaban:</h3>';
+  let wrong = [];
+  userAnswers.forEach((ua, i) => {
+    const q = QUESTIONS[ua.qIdx];
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (ua.isCorrect ? 'correct' : 'wrong');
+    const your = ua.selected === -1 ? '<span class="no">(kosong)</span>' : `<span class="${ua.isCorrect?'ok':'no'}">${LABELS[ua.selected]}. ${q.o[ua.selected]}</span>`;
+    if (!ua.isCorrect) wrong.push(i+1);
+    div.innerHTML = `
+      <div class="review-q">${i+1}. ${q.q}</div>
+      <div class="review-a">Jawabanmu: ${your}${!ua.isCorrect?` | Benar: <span class="ok">${LABELS[ua.correct]}. ${q.o[ua.correct]}</span>`:''}</div>
+      ${q.p?`<div class="review-p">💡 ${q.p}</div>`:''}`;
+    list.appendChild(div);
+  });
+
+  if (examMode) fbMarkFinished(score, order.length);
+  saveToLeaderboard(score, order.length);
+  sendReportToGoogleSheets(score, order.length, pct, wrong.join(', '));
+}
+
+// ============================================================
+// ===== LAPORAN GOOGLE SHEETS =====
+// ============================================================
+function sendReportToGoogleSheets(score, total, pct, wrongNumbers) {
+  const statusEl = document.getElementById('send-status');
+  const retryBtn = document.getElementById('retry-send-btn');
+  if (sendingReport) return;
+  sendingReport = true;
+  if (retryBtn) retryBtn.style.display = 'none';
+
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('URL_HASIL_DEPLOY')) {
+    statusEl.innerHTML = "⚠️ URL Google Apps Script belum diatur di <code>GOOGLE_SCRIPT_URL</code>.";
+    statusEl.style.color = "red";
+    sendingReport = false;
+    return;
+  }
+
+  statusEl.textContent = "⏳ Mengirim laporan ke Google Sheets dan Email...";
+  statusEl.style.color = "#667eea";
+  lastReportPayload = { score, total, pct, wrong: wrongNumbers || 'Tidak ada' };
+
+  const now = new Date();
+  const body = new URLSearchParams();
+  body.append('action', 'submit');
+  body.append('data', JSON.stringify({
+    sesi: CURRENT_SESSION, ujianId: CURRENT_EXAM.id, ujianNama: CURRENT_EXAM.nama,
+    attemptId: 'ATT-' + now.getTime() + '-' + Math.random().toString(36).substring(2,6),
+    tanggal: now.toLocaleDateString('id-ID'), waktu: now.toLocaleTimeString('id-ID'),
+    nama: studentName, kelas: studentClass, kategori: 'Irodori Pink & Kuning',
+    mode: examMode ? 'Ujian' : 'Latihan',
+    skor: score, total, persentase: pct, detailSalah: wrongNumbers || 'Tidak ada'
+  }));
+
+  fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(json => {
+      sendingReport = false;
+      if (json.ok) {
+        statusEl.innerHTML = `✅ Laporan terkirim ke Sheets & Email<br><small>${json.email || ''}</small>`;
+        statusEl.style.color = '#28a745';
+      } else { throw new Error(json.error || 'Server menolak'); }
+    })
+    .catch(err => {
+      sendingReport = false;
+      statusEl.innerHTML = `❌ Gagal kirim laporan: ${err.message}<br><small>Klik tombol di bawah untuk mencoba lagi.</small>`;
+      statusEl.style.color = '#dc3545';
+      if (retryBtn) retryBtn.style.display = 'inline-block';
+    });
+}
+
+function getLeaderboard() { try { return JSON.parse(localStorage.getItem(CONFIG.leaderboardKey)) || []; } catch { return []; } }
+function saveToLeaderboard(sc, total) {
+  const lb = getLeaderboard();
+  lb.push({ score: sc, total, pct: Math.round((sc/total)*100), mode: examMode?'Ujian':'Latihan', date: new Date().toLocaleString('id-ID', { dateStyle:'short', timeStyle:'short' }) });
+  lb.sort((a,b) => b.pct - a.pct || b.score - a.score);
+  localStorage.setItem(CONFIG.leaderboardKey, JSON.stringify(lb.slice(0, CONFIG.maxLeaderboard)));
+}
+function renderLeaderboard() {
+  const lb = getLeaderboard();
+  const el = document.getElementById('lb-content');
+  if (lb.length === 0) { el.innerHTML = '<p class="lb-empty">Belum ada skor.</p>'; return; }
+  let h = '<table class="lb-table"><thead><tr><th>#</th><th>Skor</th><th>%</th><th>Mode</th><th>Tanggal</th></tr></thead><tbody>';
+  lb.forEach((e,i) => {
+    const m = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    h += `<tr><td>${m}</td><td>${e.score}/${e.total}</td><td>${e.pct}%</td><td>${e.mode}</td><td>${e.date}</td></tr>`;
+  });
+  el.innerHTML = h + '</tbody></table>';
+}
+
+// ============================================================
+// ===== EVENTS =====
+// ============================================================
+document.getElementById('copy-session-btn').addEventListener('click', () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('sesi', CURRENT_SESSION);
+  navigator.clipboard.writeText(url.toString())
+    .then(() => alert('Link disalin:\n' + url.toString()))
+    .catch(() => prompt('Salin:', url.toString()));
+});
+
+document.getElementById('start-normal-btn').onclick = startLatihan;
+document.getElementById('start-exam-btn').onclick   = startUjian;
+document.getElementById('waiting-back-btn').onclick = async () => {
+  if (!confirm('Kembali ke Menu? Kamu akan dihapus dari daftar siswa di ruang tunggu.')) return;
+  cleanupListeners();
+  try { await fbRemoveStudent(myStudentId); } catch(e) {}
+  myStudentId = null;
+  showScreen('menu-screen');
+};
+
+document.getElementById('restart-btn').onclick = () => {
+  resultShown = false; quizEnded = false;
+  startLatihan();
+};
+
+document.getElementById('back-menu-btn').onclick = () => { cleanupListeners(); showScreen('menu-screen'); };
+document.getElementById('show-lb-btn').onclick = () => { renderLeaderboard(); showScreen('lb-screen'); };
+document.getElementById('lb-back-btn').onclick = () => showScreen('menu-screen');
+document.getElementById('clear-lb-btn').onclick = () => {
+  if (confirm('Hapus leaderboard?')) { localStorage.removeItem(CONFIG.leaderboardKey); renderLeaderboard(); }
+};
+document.getElementById('retry-send-btn').onclick = () => {
+  if (lastReportPayload && !sendingReport) {
+    sendReportToGoogleSheets(lastReportPayload.score, lastReportPayload.total, lastReportPayload.pct, lastReportPayload.wrong);
+  }
+};
+
+// ============================================================
+// ===== INIT =====
+// ============================================================
+function updateMenuInfo() {
+  document.getElementById('menu-subtitle').textContent = `${QUESTIONS.length} Soal • Referensi IRODORI`;
+  document.getElementById('timer-badge').textContent = `⏱️ Min ${CONFIG.minTimePerQuestion}s`;
+}
+function init() {
+  updateMenuInfo();
+  document.getElementById('session-id-display').textContent = CURRENT_SESSION;
+  isTeacher = detectRole();
+  if (isTeacher) initTeacherPanel();
+  else showScreen('menu-screen');
+}
+init();
+</script>
+</body>
+</html>
